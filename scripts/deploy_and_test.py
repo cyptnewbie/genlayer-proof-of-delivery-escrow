@@ -54,9 +54,15 @@ def wait(client, tx_hash, label):
 
 
 def write(client, address, method, args, value=0):
-    fees = client.estimate_transaction_fees_for_write(
-        address=address, function_name=method, args=args, value=value
-    )
+    try:
+        fees = client.estimate_transaction_fees_for_write(
+            address=address, function_name=method, args=args, value=value
+        )
+    except Exception as e:
+        # Simulation-based estimation cannot execute nondet adjudication;
+        # fall back to the policy-based generic estimate.
+        print(f"  fee sim failed for {method} ({e}); using generic estimate")
+        fees = client.estimate_transaction_fees()
     tx_hash = client.write_contract(
         address=address, function_name=method, args=args, value=value, fees=fees
     )

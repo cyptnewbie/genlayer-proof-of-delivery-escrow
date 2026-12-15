@@ -301,7 +301,7 @@ class ProofOfDeliveryEscrow(gl.Contract):
                 return False
             return abs(int(leader["score"]) - int(mine["score"])) <= SCORE_TOLERANCE
 
-        verdict = gl.vm.run_nondet_unsafe(leader=leader_fn, validator=validator_fn)
+        verdict = gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
         score = int(verdict["score"])
         tier = _tier(score)
         amount = int(record["amount_wei"])
