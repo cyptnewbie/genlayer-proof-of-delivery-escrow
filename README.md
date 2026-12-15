@@ -11,9 +11,9 @@ settlement is then computed deterministically from the agreed score.
 
 | | |
 |---|---|
-| Contract | `0x127FEe976ED5c418C4DFE3DF5dF2534e753B9321` |
-| Deploy tx | `0xfe25cb455e8ed460b97c6d536f009f96f6f25b20c132173f374e8ef6c953ef39` |
-| Explorer | https://explorer-studio.genlayer.com/tx/0xfe25cb455e8ed460b97c6d536f009f96f6f25b20c132173f374e8ef6c953ef39 |
+| Contract | `0x6D863A6b378914AE443Ee7271c7e0C2f0b3EDE5c` |
+| Deploy tx | `0xaf5eee31f9e6526846b2c98ffd26995a321de958737bec212cb3be396d9916b3` |
+| Explorer | https://explorer-studio.genlayer.com/tx/0xaf5eee31f9e6526846b2c98ffd26995a321de958737bec212cb3be396d9916b3 |
 | RPC | `https://studio.genlayer.com/api` |
 
 ## Why this needs an Intelligent Contract
@@ -45,7 +45,7 @@ OPEN ──submit_delivery (worker only)──▶ DELIVERED ──adjudicate (an
 | Method | Who | What |
 |---|---|---|
 | `create_escrow(worker, title, rubric)` payable | buyer | Locks attached GEN; buyer ≠ worker; rubric 40–2000 chars |
-| `submit_delivery(id, evidence_url, summary)` | worker only | Attaches public evidence URL + summary |
+| `submit_delivery(id, evidence_url, summary)` | worker only | Attaches 1–3 public evidence URLs (space-separated) + summary |
 | `adjudicate(id)` | anyone | Validators fetch evidence, LLM-score vs rubric, settle |
 | `cancel_unsubmitted(id)` | buyer only | Refund while still `OPEN` |
 | `claim()` | anyone | Pull balance credited by the payout fallback |

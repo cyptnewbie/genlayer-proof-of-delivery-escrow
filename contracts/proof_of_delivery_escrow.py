@@ -50,7 +50,7 @@ class _Payee:
 FULL_THRESHOLD = 80
 PARTIAL_THRESHOLD = 50
 SCORE_TOLERANCE = 15
-MAX_EVIDENCE_CHARS = 6000
+MAX_EVIDENCE_CHARS = 9000
 
 
 def _tier(score: int) -> str:
@@ -204,8 +204,12 @@ class ProofOfDeliveryEscrow(gl.Contract):
         if record["status"] != "OPEN":
             raise gl.vm.UserError("escrow is not OPEN (status=" + record["status"] + ")")
         url = evidence_url.strip()
-        if not (url.startswith("https://") or url.startswith("http://")) or len(url) > 500:
-            raise gl.vm.UserError("evidence_url must be an http(s) URL up to 500 chars")
+        urls = url.split()
+        if len(urls) < 1 or len(urls) > 3 or len(url) > 1500:
+            raise gl.vm.UserError("evidence_url must be 1-3 space-separated URLs")
+        for u in urls:
+            if not (u.startswith("https://") or u.startswith("http://")) or len(u) > 500:
+                raise gl.vm.UserError("each evidence URL must be http(s), up to 500 chars")
         if len(summary.strip()) < 20 or len(summary) > 2000:
             raise gl.vm.UserError("summary must be 20-2000 chars")
         record["evidence_url"] = url
@@ -251,18 +255,22 @@ class ProofOfDeliveryEscrow(gl.Contract):
         summary = record["delivery_summary"]
 
         def judge() -> dict:
-            evidence_text = ""
-            fetch_note = "evidence fetched"
-            try:
-                response = gl.nondet.web.get(evidence_url)
-                body = response.body
-                if isinstance(body, bytes):
-                    evidence_text = body.decode("utf-8", errors="ignore")
-                else:
-                    evidence_text = str(body)
-            except Exception:
-                fetch_note = "evidence URL could not be fetched"
-            evidence_text = evidence_text[:MAX_EVIDENCE_CHARS]
+            parts = []
+            fetched = 0
+            for u in evidence_url.split()[:3]:
+                try:
+                    response = gl.nondet.web.get(u)
+                    body = response.body
+                    if isinstance(body, bytes):
+                        text = body.decode("utf-8", errors="ignore")
+                    else:
+                        text = str(body)
+                    parts.append("--- " + u + " ---\n" + text[:3000])
+                    fetched += 1
+                except Exception:
+                    parts.append("--- " + u + " ---\n[fetch failed]")
+            fetch_note = str(fetched) + " evidence URL(s) fetched"
+            evidence_text = "\n".join(parts)[:MAX_EVIDENCE_CHARS]
 
             prompt = (
                 "You are an impartial escrow judge. Score how fully the "
