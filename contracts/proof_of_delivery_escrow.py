@@ -32,6 +32,7 @@ Design notes
 """
 
 import json
+import re
 
 from genlayer import *
 
@@ -62,21 +63,27 @@ def _tier(score: int) -> str:
 
 
 def _parse_score(raw: str) -> dict:
-    """Extract {score, rationale} from an LLM reply, defensively."""
-    text = raw.strip()
-    start = text.find("{")
-    end = text.rfind("}")
-    if start < 0 or end <= start:
-        raise Exception("judge reply contained no JSON object")
-    data = json.loads(text[start : end + 1])
-    score = int(data["score"])
-    if score < 0:
-        score = 0
-    if score > 100:
-        score = 100
-    rationale = str(data.get("rationale", ""))[:600]
-    return {"score": score, "rationale": rationale}
+    """Extract {score, rationale} from an LLM reply, defensively.
 
+    Models occasionally echo braces from the evidence or wrap the answer
+    in prose/fences, so: try strict JSON on every brace span first, then
+    fall back to regex extraction of the score field.
+    """
+    text = raw.strip()
+    for match in re.finditer(r"\{[^{}]*\}", text):
+        try:
+            data = json.loads(match.group(0))
+        except Exception:
+            continue
+        if isinstance(data, dict) and "score" in data:
+            score = max(0, min(100, int(data["score"])))
+            return {"score": score, "rationale": str(data.get("rationale", ""))[:600]}
+    m = re.search(r'"?score"?\s*[:=]\s*(\d{1,3})', text)
+    if m:
+        score = max(0, min(100, int(m.group(1))))
+        r = re.search(r'"?rationale"?\s*[:=]\s*"?([^"\n]{0,600})', text)
+        return {"score": score, "rationale": (r.group(1).strip() if r else "")}
+    raise Exception("judge reply contained no parseable score")
 
 class ProofOfDeliveryEscrow(gl.Contract):
     owner: Address

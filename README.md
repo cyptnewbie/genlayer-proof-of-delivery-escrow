@@ -11,9 +11,9 @@ settlement is then computed deterministically from the agreed score.
 
 | | |
 |---|---|
-| Contract | `0x6D863A6b378914AE443Ee7271c7e0C2f0b3EDE5c` |
-| Deploy tx | `0xaf5eee31f9e6526846b2c98ffd26995a321de958737bec212cb3be396d9916b3` |
-| Explorer | https://explorer-studio.genlayer.com/tx/0xaf5eee31f9e6526846b2c98ffd26995a321de958737bec212cb3be396d9916b3 |
+| Contract | `0xC47F4578c8c0c2F0882734d1DFB8b71ab35aEAF4` |
+| Deploy tx | `0x71597f5d9f3a2f1cf9f28856d15639eac72822f1b9718f2815e325b278f1d5a7` |
+| Explorer | https://explorer-studio.genlayer.com/tx/0x71597f5d9f3a2f1cf9f28856d15639eac72822f1b9718f2815e325b278f1d5a7 |
 | RPC | `https://studio.genlayer.com/api` |
 
 ## Why this needs an Intelligent Contract
